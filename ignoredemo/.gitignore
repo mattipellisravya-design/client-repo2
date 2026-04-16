@@ -1,0 +1,7 @@
+# dont tack below files
+abc.txt
+# dont track all text files
+*.txt
+#dont track logs directory
+logs/
+#dont track hiddenfiles
