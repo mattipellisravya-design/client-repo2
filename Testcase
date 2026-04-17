@@ -1,0 +1,91 @@
+INSERT INTO users (username, password_hash, is_active)
+VALUES ('testuser', '<hashed_password>', true);
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.Alert;
+import org.testng.Assert;
+import org.testng.annotations.AfterTest;
+import org.testng.annotations.BeforeTest;
+import org.testng.annotations.Test;
+
+import java.time.Duration;
+
+public class LoginTest {
+
+    WebDriver driver;
+
+    @BeforeTest
+    public void setup() {
+        System.setProperty("webdriver.chrome.driver", "chromedriver.exe");
+        driver = new ChromeDriver();
+
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        driver.manage().window().maximize();
+        driver.get("http://localhost/login.html");
+    }
+
+    @Test(priority = 1)
+    public void testEmptyUsername() {
+        driver.findElement(By.id("username")).clear();
+        driver.findElement(By.id("password")).sendKeys("password123");
+        driver.findElement(By.tagName("button")).click();
+
+        Alert alert = driver.switchTo().alert();
+        Assert.assertEquals(alert.getText(), "Username is required");
+        alert.accept();
+    }
+
+    @Test(priority = 2)
+    public void testEmptyPassword() {
+        driver.findElement(By.id("username")).sendKeys("testuser");
+        driver.findElement(By.id("password")).clear();
+        driver.findElement(By.tagName("button")).click();
+
+        Alert alert = driver.switchTo().alert();
+        Assert.assertEquals(alert.getText(), "Password is required");
+        alert.accept();
+    }
+
+    @Test(priority = 3)
+    public void testShortPassword() {
+        driver.findElement(By.id("username")).sendKeys("testuser");
+        driver.findElement(By.id("password")).sendKeys("123");
+        driver.findElement(By.tagName("button")).click();
+
+        Alert alert = driver.switchTo().alert();
+        Assert.assertEquals(alert.getText(), "Password must be at least 6 characters long");
+        alert.accept();
+    }
+
+    @Test(priority = 4)
+    public void testInvalidCredentials() {
+        driver.findElement(By.id("username")).sendKeys("wronguser");
+        driver.findElement(By.id("password")).sendKeys("wrongpass");
+        driver.findElement(By.tagName("button")).click();
+
+        Alert alert = driver.switchTo().alert();
+        Assert.assertEquals(alert.getText(), "Invalid username or password");
+        alert.accept();
+    }
+
+    @Test(priority = 5)
+    public void testValidLogin() {
+        driver.findElement(By.id("username")).sendKeys("testuser");
+        driver.findElement(By.id("password")).sendKeys("password123");
+        driver.findElement(By.tagName("button")).click();
+
+        String expectedUrl = "dashboard.php";
+        Assert.assertTrue(driver.getCurrentUrl().contains(expectedUrl));
+    }
+
+    @AfterTest
+    public void tearDown() {
+        driver.quit();
+    }
+}<dependency>
+    <groupId>org.seleniumhq.selenium</groupId>
+    <artifactId>selenium-java</artifactId>
+    <version>4.18.1</version>
+</dependency>
